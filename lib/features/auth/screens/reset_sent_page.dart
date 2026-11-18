@@ -4,6 +4,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/city_button.dart';
+import '../../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Lien envoyé » (Figma : « Lien envoyé », clair et sombre).
 class ResetSentPage extends StatelessWidget {
@@ -24,7 +25,7 @@ class ResetSentPage extends StatelessWidget {
         ),
       ),
       extendBodyBehindAppBar: true,
-      body: SafeArea(
+      body: FxBackdrop(preset: FxPreset.resetSent, child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(
@@ -68,7 +69,7 @@ class ResetSentPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

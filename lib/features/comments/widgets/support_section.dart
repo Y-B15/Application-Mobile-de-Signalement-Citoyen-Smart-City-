@@ -5,6 +5,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_decor.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/city_extended_fab.dart';
+import '../../../shared/fx/reveal.dart';
 
 /// Bouton « Soutenir (+24) », bouton partager et ligne des soutiens
 /// (Figma : « Support Row » 48 px puis « Supporters » 24 px, espace 12).
@@ -32,13 +33,13 @@ class SupportSection extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: CityExtendedFab(
+              child: PopOnChange(token: count, child: CityExtendedFab(
                 expand: true,
                 icon: Symbols.thumb_up_rounded,
                 // « Soutenu » après le toucher : état non dessiné dans Figma.
                 label: supported ? 'Soutenu (+$count)' : 'Soutenir (+$count)',
                 onPressed: onSupport,
-              ),
+              )),
             ),
             const SizedBox(width: 12),
             DecoratedBox(

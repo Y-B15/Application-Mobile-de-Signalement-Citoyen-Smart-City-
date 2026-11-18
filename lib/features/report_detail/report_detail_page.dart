@@ -13,6 +13,7 @@ import '../../shared/widgets/surface_card.dart';
 import '../comments/comments_page.dart';
 import 'widgets/report_info_card.dart';
 import 'widgets/tracking_timeline.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Détail du signalement » (Figma : « 4 · Suivi du signalement » et
 /// « 4a · départ Signalé »). Marges 16 / 8, espace de 12 entre la carte du
@@ -105,14 +106,14 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.detail, imageUrl: _detail?.report.photoUrl, child: SafeArea(
           child: Column(
             children: [
               const CityAppBar(title: 'Détail du signalement'),
               Expanded(child: body),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

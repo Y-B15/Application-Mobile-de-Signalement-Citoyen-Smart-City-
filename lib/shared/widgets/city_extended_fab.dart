@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_decor.dart';
 import '../../core/theme/app_text.dart';
+import '../fx/glow.dart';
+import '../fx/pressable_scale.dart';
 
 /// Bouton d'action « étendu » : icône + libellé, primaire, rayon 8, hauteur 48
 /// (Figma : Button, type « Action étendue »). Padding 16 × 12, espace 8.
@@ -27,8 +29,8 @@ class CityExtendedFab extends StatelessWidget {
     final c = context.colors;
     final shape = BorderRadius.circular(AppRadius.sm);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: shape, boxShadow: AppShadows.elevation1),
+    return PressableScale(radius: AppRadius.sm, child: DecoratedBox(
+      decoration: BoxDecoration(borderRadius: shape, boxShadow: cityGlow(c.primary, dark: context.isDark)),
       child: Material(
         color: c.primary,
         borderRadius: shape,
@@ -49,6 +51,6 @@ class CityExtendedFab extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

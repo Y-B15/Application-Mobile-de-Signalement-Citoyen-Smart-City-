@@ -6,12 +6,12 @@ import '../../core/data/reports_repository.dart';
 import '../../core/models/report.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_text.dart';
-import '../../shared/widgets/city_toast.dart';
 import '../../shared/widgets/city_fab.dart';
 import '../../shared/widgets/report_card.dart';
 import '../../shared/widgets/state_cards.dart';
 import '../../core/state/profile_store.dart';
 import '../new_report/new_report_page.dart';
+import '../notifications/notifications_page.dart';
 import '../settings/settings_page.dart';
 import '../report_detail/report_detail_page.dart';
 import 'report_filter.dart';
@@ -19,6 +19,8 @@ import 'widgets/account_row.dart';
 import 'widgets/filter_tabs.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/stats_card.dart';
+import '../../shared/fx/fx_backdrop.dart';
+import '../../shared/fx/reveal.dart';
 
 /// Écran « Mon espace » (Figma : « 5 · Mon espace », clair et sombre).
 /// La barre de navigation du bas est fournie par `HomeShell`.
@@ -81,11 +83,6 @@ class _MyAreaPageState extends State<MyAreaPage> {
   int _count(ReportStatus status) =>
       _reports.where((r) => r.status == status).length;
 
-  /// Message temporaire « … bientôt disponible » (écrans pas encore codés).
-  void _showSoon(String label) {
-    CityToast.show(context, '$label bientôt disponible', icon: Symbols.info_rounded);
-  }
-
   /// Ouvre le formulaire de signalement (qui se termine sur l'écran de confirmation).
   void _openNewReport() {
     Navigator.of(context).push(
@@ -93,31 +90,16 @@ class _MyAreaPageState extends State<MyAreaPage> {
     );
   }
 
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const NotificationsPage()),
+    );
+  }
+
   void _openSettings() {
     Navigator.of(context).push(
       MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
     );
-  }
-
-  Future<void> _confirmLogout() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Se déconnecter ?'),
-        content: const Text('Vous quitterez la session actuelle.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Annuler'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Déconnexion'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed == true && mounted) _showSoon('Déconnexion');
   }
 
   @override
@@ -136,7 +118,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: Stack(
+        body: FxBackdrop(preset: FxPreset.myArea, child: Stack(
           children: [
             SafeArea(
               bottom: false,
@@ -167,17 +149,19 @@ class _MyAreaPageState extends State<MyAreaPage> {
                     _Section(
                       title: 'Compte',
                       children: [
+                        // Ligne ajoutée hors maquette : Figma ne montre pas comment
+                        // on arrive sur les notifications.
+                        AccountRow(
+                          icon: Symbols.notifications_rounded,
+                          title: 'Notifications',
+                          subtitle: 'Vos alertes et mises à jour',
+                          onTap: _openNotifications,
+                        ),
                         AccountRow(
                           icon: Symbols.settings_rounded,
                           title: 'Paramètres',
                           subtitle: 'Notifications, profil et préférences',
                           onTap: _openSettings,
-                        ),
-                        AccountRow(
-                          icon: Symbols.logout_rounded,
-                          title: 'Déconnexion',
-                          subtitle: 'Quitter la session actuelle',
-                          onTap: _confirmLogout,
                         ),
                       ],
                     ),
@@ -199,7 +183,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
               child: CityFab(onPressed: _openNewReport),
             ),
           ],
-        ),
+        )),
       ),
     );
   }
@@ -222,7 +206,10 @@ class _MyAreaPageState extends State<MyAreaPage> {
 
     return [
       for (final report in visible)
-        ReportCard(
+        Reveal(
+          key: ValueKey('reveal-${report.id}'),
+          delay: Reveal.stagger(visible.indexOf(report)),
+          child: ReportCard(
           key: ValueKey(report.id),
           report: report,
           onTap: () => Navigator.of(context).push(
@@ -230,7 +217,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
               builder: (_) => ReportDetailPage(report: report),
             ),
           ),
-        ),
+        )),
     ];
   }
 }

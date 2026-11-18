@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_decor.dart';
 import '../../core/theme/app_text.dart';
+import '../fx/glow.dart';
+import '../fx/pressable_scale.dart';
 
 /// Style d'un bouton CityAlert.
 enum CityButtonStyle {
@@ -66,7 +68,9 @@ class CityButton extends StatelessWidget {
     final button = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: shape,
-        boxShadow: primary ? null : AppShadows.elevation1,
+        boxShadow: primary
+            ? cityGlow(c.primary, dark: context.isDark)
+            : AppShadows.elevation1,
       ),
       child: Material(
         color: background,
@@ -90,8 +94,10 @@ class CityButton extends StatelessWidget {
       ),
     );
 
+    final pressable = PressableScale(enabled: enabled, radius: radius, child: button);
+
     return compact
-        ? IntrinsicWidth(child: button)
-        : SizedBox(width: double.infinity, child: button);
+        ? IntrinsicWidth(child: pressable)
+        : SizedBox(width: double.infinity, child: pressable);
   }
 }

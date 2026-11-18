@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_decor.dart';
+import '../fx/glass_sheen.dart';
 
 /// Surface blanche (ou sombre) arrondie avec l'ombre « Elevation 1 ».
 ///
@@ -20,6 +21,7 @@ class SurfaceCard extends StatelessWidget {
     this.shadow = true,
     this.outlined = false,
     this.onTap,
+    this.sweep = false,
   });
 
   final Widget child;
@@ -36,10 +38,14 @@ class SurfaceCard extends StatelessWidget {
   /// Si fourni, la carte réagit au toucher.
   final VoidCallback? onTap;
 
+  /// true : un reflet « verre » traverse la carte une fois à son apparition.
+  final bool sweep;
+
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(radius);
     final content = Padding(padding: padding, child: child);
+    final inner = onTap == null ? content : InkWell(onTap: onTap, child: content);
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -53,7 +59,9 @@ class SurfaceCard extends StatelessWidget {
           borderRadius: shape,
           side: outlined ? BorderSide(color: context.colors.line) : BorderSide.none,
         ),
-        child: onTap == null ? content : InkWell(onTap: onTap, child: content),
+        child: (shadow || outlined)
+            ? GlassSheen(radius: radius, sweep: sweep, child: inner)
+            : inner,
       ),
     );
   }

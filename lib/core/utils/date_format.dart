@@ -41,10 +41,35 @@ String formatFullDateTime(DateTime d) =>
 /// Date d'un commentaire : « Il y a 2 h », « Hier », puis « 14 oct. ».
 String formatCommentDate(DateTime date, {DateTime? now}) {
   final current = now ?? DateTime.now();
-  final diff = current.difference(date);
+  final today = DateTime(current.year, current.month, current.day);
+  final targetDay = DateTime(date.year, date.month, date.day);
+  final dayDiff = today.difference(targetDay).inDays;
 
-  if (!diff.isNegative && diff.inHours >= 24 && diff.inHours < 48) return 'Hier';
+  if (dayDiff == 1) return 'Hier';
 
   final text = formatReportDate(date, now: current);
   return text[0].toUpperCase() + text.substring(1);
+}
+
+/// Date d'une notification : « Il y a 12 min », « Il y a 3 h » (moins de 24 h),
+/// « Hier · 18:20 », « Il y a 3 jours », puis « 14 oct. ».
+String formatNotificationDate(DateTime date, {DateTime? now}) {
+  final current = now ?? DateTime.now();
+  final diff = current.difference(date);
+
+  if (diff.isNegative || diff.inMinutes < 1) return 'À l’instant';
+
+  final today = DateTime(current.year, current.month, current.day);
+  final targetDay = DateTime(date.year, date.month, date.day);
+  final dayDiff = today.difference(targetDay).inDays;
+
+  if (dayDiff == 0) {
+    if (diff.inMinutes < 60) return 'Il y a ${diff.inMinutes} min';
+    return 'Il y a ${diff.inHours} h';
+  }
+
+  if (dayDiff == 1) return 'Hier · ${_two(date.hour)}:${_two(date.minute)}';
+  if (dayDiff > 1 && dayDiff < 7) return 'Il y a $dayDiff jours';
+
+  return formatDayMonth(date);
 }

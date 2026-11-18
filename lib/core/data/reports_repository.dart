@@ -1,3 +1,4 @@
+import '../models/app_notification.dart';
 import '../models/comment.dart';
 import '../models/new_report.dart';
 import '../models/report.dart';
@@ -32,6 +33,12 @@ abstract class ReportsRepository {
 
   /// Aime ou n'aime plus un commentaire.
   Future<void> setCommentLike(String commentId, {required bool liked});
+
+  /// Notifications de l'utilisateur, de la plus récente à la plus ancienne.
+  Future<List<AppNotification>> fetchNotifications();
+
+  /// Marque une notification (ou toutes si [id] est null) comme lue.
+  Future<void> markNotificationsRead({String? id});
 }
 
 /// Données de démonstration : 12 signalements = 1 signalé + 3 en cours + 8 résolus
@@ -265,6 +272,60 @@ class MockReportsRepository implements ReportsRepository {
 
   @override
   Future<void> setCommentLike(String commentId, {required bool liked}) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+
+  /// Démonstration : les six notifications de la maquette Figma.
+  @override
+  Future<List<AppNotification>> fetchNotifications() async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    final now = DateTime.now();
+    return [
+      AppNotification(
+        id: 'n1',
+        text: 'Votre signalement #CA-2041 a été résolu 🎉',
+        createdAt: now.subtract(const Duration(minutes: 12)),
+        tone: NotificationTone.resolved,
+      ),
+      AppNotification(
+        id: 'n2',
+        text: 'Nid-de-poule signalé près de Rue Hassan II marqué urgent',
+        createdAt: now.subtract(const Duration(hours: 1)),
+        tone: NotificationTone.urgent,
+      ),
+      AppNotification(
+        id: 'n3',
+        text: 'Une équipe a pris en charge votre signalement #CA-2038',
+        createdAt: now.subtract(const Duration(hours: 3)),
+        tone: NotificationTone.inProgress,
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'n4',
+        text: 'Votre signalement #CA-2029 a reçu 12 soutiens',
+        createdAt: now.subtract(const Duration(hours: 30)),
+        tone: NotificationTone.primary,
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'n5',
+        text: 'Nouveau badge débloqué : Œil de lynx',
+        createdAt: now.subtract(const Duration(hours: 38)),
+        tone: NotificationTone.reported,
+        isRead: true,
+      ),
+      AppNotification(
+        id: 'n6',
+        text: 'Bienvenue sur CityAlert ! Signalez votre premier problème.',
+        createdAt: now.subtract(const Duration(days: 3)),
+        tone: NotificationTone.primary,
+        isRead: true,
+      ),
+    ];
+  }
+
+  @override
+  Future<void> markNotificationsRead({String? id}) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
   }
 }

@@ -9,6 +9,7 @@ import '../../shared/widgets/city_button.dart';
 import '../../shared/widgets/city_toast.dart';
 import 'widgets/avatar_editor.dart';
 import 'widgets/profile_field.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Modifier le profil » (Figma : « Modifier profil », clair et sombre).
 ///
@@ -86,7 +87,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.editProfile, child: SafeArea(
           child: GestureDetector(
             behavior: HitTestBehavior.translucent,
             onTap: () => FocusScope.of(context).unfocus(),
@@ -157,7 +158,7 @@ class _EditProfilePageState extends State<EditProfilePage> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

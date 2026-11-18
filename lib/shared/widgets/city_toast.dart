@@ -20,7 +20,7 @@ abstract final class CityToast {
     BuildContext context,
     String message, {
     IconData? icon,
-    Duration duration = const Duration(milliseconds: 2200),
+    Duration duration = const Duration(milliseconds: 1600),
   }) {
     _current?.remove();
     _current = null;
@@ -63,7 +63,7 @@ class _ToastView extends StatefulWidget {
 class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 200),
+    duration: const Duration(milliseconds: 250),
   );
   Timer? _timer;
 
@@ -95,7 +95,10 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
           alignment: Alignment.bottomCenter,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
-            child: FadeTransition(
+            child: SlideTransition(
+              position: Tween<Offset>(begin: const Offset(0, .6), end: Offset.zero)
+                  .animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic)),
+              child: FadeTransition(
               opacity: _controller,
               child: Material(
                 color: Colors.transparent,
@@ -119,7 +122,7 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
                   ),
                 ),
               ),
-            ),
+            )),
           ),
         ),
       ),

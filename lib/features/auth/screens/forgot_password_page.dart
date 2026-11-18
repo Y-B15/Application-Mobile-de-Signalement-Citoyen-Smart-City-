@@ -6,6 +6,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/city_button.dart';
 import '../widgets/auth_brand.dart';
 import '../widgets/auth_text_field.dart';
+import '../../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Mot de passe oublié » (Figma : « Mot de passe oublié », clair et sombre).
 class ForgotPasswordPage extends StatelessWidget {
@@ -25,7 +26,7 @@ class ForgotPasswordPage extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
+      body: FxBackdrop(preset: FxPreset.forgot, child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
@@ -69,7 +70,7 @@ class ForgotPasswordPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

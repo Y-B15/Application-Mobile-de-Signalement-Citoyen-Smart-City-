@@ -7,6 +7,7 @@ import '../../shared/widgets/city_button.dart';
 import 'onboarding_slide.dart';
 import 'widgets/onboarding_illustration.dart';
 import 'widgets/page_dots.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écrans d'accueil (3 diapositives) : illustration, titre, texte, points
 /// indicateurs, bouton « Suivant » puis « Commencer », lien « Passer ».
@@ -61,7 +62,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: _index == 0 ? FxPreset.onboarding1 : (_index == 1 ? FxPreset.onboarding2 : FxPreset.onboarding3), child: SafeArea(
           child: Column(
             children: [
               // Ligne « Passer » (disparaît sur la dernière diapositive).
@@ -111,7 +112,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../shared/widgets/city_toast.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Couleurs fixes de l'écran « Prise de photo » : identiques en clair et en
 /// sombre dans Figma (interface d'appareil photo toujours sombre).
@@ -228,7 +229,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
       ),
       child: Scaffold(
         backgroundColor: _CameraColors.background,
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.camera, child: SafeArea(
           child: Column(
             children: [
               // Éclair (gauche) et galerie (droite) : boutons de 44 px.
@@ -273,7 +274,7 @@ class _CameraPageState extends State<CameraPage> with WidgetsBindingObserver {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

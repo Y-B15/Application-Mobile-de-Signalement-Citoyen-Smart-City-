@@ -10,6 +10,8 @@ import '../../shared/widgets/city_toast.dart';
 import '../../shared/widgets/status_badge.dart';
 import '../../shared/widgets/surface_card.dart';
 import '../home/home_shell.dart';
+import '../../shared/fx/fx_backdrop.dart';
+import '../../shared/fx/reveal.dart';
 
 /// Écran « Signalement envoyé ✓ » (Figma : « Confirmation de signalement »).
 ///
@@ -48,7 +50,7 @@ class ConfirmationPage extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.confirmation, child: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
             child: Column(
@@ -56,7 +58,7 @@ class ConfirmationPage extends StatelessWidget {
               children: [
                 // Coche : halo de 144 px (vert à 10 %) et disque de 96 px.
                 Center(
-                  child: Container(
+                  child: PopIn(child: Container(
                     width: 144,
                     height: 144,
                     alignment: Alignment.center,
@@ -71,7 +73,7 @@ class ConfirmationPage extends StatelessWidget {
                       decoration: BoxDecoration(color: c.resolved, shape: BoxShape.circle),
                       child: Icon(Symbols.check_rounded, size: 56, color: c.onPrimary),
                     ),
-                  ),
+                  )),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -131,7 +133,7 @@ class ConfirmationPage extends StatelessWidget {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

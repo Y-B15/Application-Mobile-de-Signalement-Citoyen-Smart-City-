@@ -6,6 +6,7 @@ import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/city_button.dart';
 import '../widgets/auth_brand.dart';
 import '../widgets/auth_text_field.dart';
+import '../../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Créer un compte » (Figma : « Créer un compte », clair et sombre).
 class RegisterPage extends StatelessWidget {
@@ -25,7 +26,7 @@ class RegisterPage extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SafeArea(
+      body: FxBackdrop(preset: FxPreset.register, child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
@@ -101,7 +102,7 @@ class RegisterPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

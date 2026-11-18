@@ -16,6 +16,7 @@ import 'widgets/logout_button.dart';
 import 'widgets/proximity_section.dart';
 import 'widgets/settings_group.dart';
 import 'widgets/theme_section.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Paramètres » (Figma : « Paramètres », clair et sombre).
 ///
@@ -72,7 +73,7 @@ class _SettingsPageState extends State<SettingsPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.settings, child: SafeArea(
           child: Column(
             children: [
               CityAppBar(title: 'Paramètres', iconColor: c.text),
@@ -181,7 +182,7 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

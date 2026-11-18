@@ -14,6 +14,7 @@ import '../../shared/widgets/state_cards.dart';
 import 'widgets/comment_input_bar.dart';
 import 'widgets/comment_tile.dart';
 import 'widgets/support_section.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Commentaires » (Figma : « Commentaires », clair et sombre).
 ///
@@ -166,7 +167,7 @@ class _CommentsPageState extends State<CommentsPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.comments, child: SafeArea(
           bottom: false,
           child: Column(
             children: [
@@ -240,7 +241,7 @@ class _CommentsPageState extends State<CommentsPage> {
               ),
             ],
           ),
-        ),
+        )),
       ),
     );
   }

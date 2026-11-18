@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_decor.dart';
+import 'page_transitions.dart';
 
 /// Thèmes clair et sombre de CityAlert (Material 3).
 abstract final class AppTheme {
@@ -34,6 +35,7 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: c.background,
       textTheme: textTheme,
       dividerColor: c.divider,
+      pageTransitionsTheme: cityPageTransitions,
       extensions: <ThemeExtension<dynamic>>[c],
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

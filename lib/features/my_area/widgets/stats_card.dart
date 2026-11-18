@@ -4,6 +4,7 @@ import '../../../core/models/report.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/surface_card.dart';
+import '../../../shared/fx/reveal.dart';
 
 /// Carte de statistiques : total au centre, trait fin, puis la répartition par
 /// statut en trois colonnes égales. Figma : « Stats Card » (padding 12, espace 12).
@@ -26,11 +27,12 @@ class StatsCard extends StatelessWidget {
     final c = context.colors;
 
     return SurfaceCard(
+      sweep: true,
       padding: const EdgeInsets.all(12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('$total', textAlign: TextAlign.center, style: AppText.display(c.text)),
+          CountUpText(total, textAlign: TextAlign.center, style: AppText.display(c.text)),
           Text('Signalements au total',
               textAlign: TextAlign.center, style: AppText.caption(c.caption)),
           const SizedBox(height: 12),
@@ -64,7 +66,7 @@ class _Stat extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('$value', style: AppText.title(color)),
+        CountUpText(value, style: AppText.title(color)),
         Text(status.label, style: AppText.caption(color)),
       ],
     );

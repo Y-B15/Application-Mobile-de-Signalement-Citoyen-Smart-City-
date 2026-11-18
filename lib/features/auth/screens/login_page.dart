@@ -8,6 +8,8 @@ import '../widgets/auth_brand.dart';
 import '../widgets/auth_divider.dart';
 import '../widgets/auth_google_button.dart';
 import '../widgets/auth_text_field.dart';
+import '../../../shared/fx/fx_backdrop.dart';
+import '../../../shared/fx/glass_sheen.dart';
 
 /// Écran « Connexion » (Figma : « 1 · Connexion », clair et sombre).
 class LoginPage extends StatelessWidget {
@@ -19,7 +21,7 @@ class LoginPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: c.background,
-      body: SafeArea(
+      body: FxBackdrop(preset: FxPreset.login, child: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           child: Column(
@@ -27,7 +29,7 @@ class LoginPage extends StatelessWidget {
             children: [
               const AuthBrand(),
               const SizedBox(height: 96),
-              Container(
+              GlassSheen(radius: 12, sweep: true, child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: c.surface,
@@ -77,7 +79,7 @@ class LoginPage extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+              )),
               const SizedBox(height: 24),
               const AuthDivider(),
               const SizedBox(height: 24),
@@ -96,7 +98,7 @@ class LoginPage extends StatelessWidget {
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

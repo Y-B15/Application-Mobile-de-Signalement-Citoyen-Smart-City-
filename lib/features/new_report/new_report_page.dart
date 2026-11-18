@@ -17,6 +17,7 @@ import 'widgets/category_section.dart';
 import 'widgets/description_field.dart';
 import 'widgets/location_section.dart';
 import 'widgets/photo_section.dart';
+import '../../shared/fx/fx_backdrop.dart';
 
 /// Écran « Nouveau signalement » (Figma : « 3 · Nouveau signalement »).
 ///
@@ -188,7 +189,7 @@ class _NewReportPageState extends State<NewReportPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: overlay,
       child: Scaffold(
-        body: SafeArea(
+        body: FxBackdrop(preset: FxPreset.newReport, child: SafeArea(
           child: GestureDetector(
             // Toucher en dehors d'un champ ferme le clavier.
             behavior: HitTestBehavior.translucent,
@@ -240,7 +241,7 @@ class _NewReportPageState extends State<NewReportPage> {
               ],
             ),
           ),
-        ),
+        )),
       ),
     );
   }

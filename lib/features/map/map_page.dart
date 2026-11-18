@@ -155,7 +155,7 @@ class _MapPageState extends State<MapPage> {
   }
 
   /// Bouton « Ma position » : lit le GPS puis centre la carte sur l'utilisateur.
-  Future<void> _goToMyLocation() async {
+  Future<void> _goToMyLocation({bool showToastOnError = true}) async {
     if (_isLocating) return;
     setState(() => _isLocating = true);
     try {
@@ -166,10 +166,10 @@ class _MapPageState extends State<MapPage> {
         CameraUpdate.newLatLngZoom(LatLng(here.latitude, here.longitude), 17),
       );
     } on LocationException catch (e) {
-      if (!mounted) return;
+      if (!mounted || !showToastOnError) return;
       CityToast.show(context, e.message, icon: Symbols.location_off_rounded);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || !showToastOnError) return;
       CityToast.show(
         context,
         'Impossible de vous localiser.',
@@ -232,7 +232,10 @@ class _MapPageState extends State<MapPage> {
                 initialCameraPosition: _initialCamera,
                 style: isDark ? MapStyles.dark : MapStyles.light,
                 markers: _buildMarkers(),
-                onMapCreated: (controller) => _mapController = controller,
+                onMapCreated: (controller) {
+                  _mapController = controller;
+                  _goToMyLocation(showToastOnError: false);
+                },
                 onTap: (_) => setState(() => _selected = null),
                 zoomControlsEnabled: false,
                 mapToolbarEnabled: false,

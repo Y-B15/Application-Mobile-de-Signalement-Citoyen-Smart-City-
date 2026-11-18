@@ -39,4 +39,11 @@ void main() {
     expect(formatCommentDate(now.subtract(const Duration(hours: 30)), now: now), 'Hier');
     expect(formatCommentDate(DateTime(2026, 10, 14, 9), now: now), '14 oct.');
   });
+
+  test('dates de notifications', () {
+    expect(formatNotificationDate(now.subtract(const Duration(minutes: 12)), now: now), 'Il y a 12 min');
+    expect(formatNotificationDate(now.subtract(const Duration(hours: 3)), now: now), 'Il y a 3 h');
+    expect(formatNotificationDate(DateTime(2026, 10, 17, 18, 20), now: now), 'Hier · 18:20');
+    expect(formatNotificationDate(now.subtract(const Duration(days: 3)), now: now), 'Il y a 3 jours');
+  });
 }

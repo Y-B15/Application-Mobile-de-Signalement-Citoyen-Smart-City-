@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
-import '../../core/theme/app_decor.dart';
+import '../fx/glow.dart';
+import '../fx/pressable_scale.dart';
 
 /// Bouton d'action flottant rond de 56 px (Figma : « Button / Action »).
 class CityFab extends StatelessWidget {
@@ -17,10 +18,10 @@ class CityFab extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Nouveau signalement',
-      child: DecoratedBox(
-        decoration: const BoxDecoration(
+      child: PressableScale(circle: true, child: DecoratedBox(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          boxShadow: AppShadows.elevation1,
+          boxShadow: cityGlow(c.primary, dark: context.isDark),
         ),
         child: Material(
           color: c.primary,
@@ -35,7 +36,7 @@ class CityFab extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 }
