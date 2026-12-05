@@ -39,6 +39,21 @@ abstract class ReportsRepository {
 
   /// Marque une notification (ou toutes si [id] est null) comme lue.
   Future<void> markNotificationsRead({String? id});
+
+  /// Supprime une notification (balayage vers la gauche).
+  Future<void> deleteNotification(String id);
+
+  /// Supprime un signalement de l'utilisateur (tant qu'il n'est pas résolu).
+  Future<void> deleteReport(Report report);
+
+  /// Modifie la description d'un signalement de l'utilisateur.
+  Future<void> updateReportDescription(Report report, String description);
+
+  /// Note la résolution (1 à 5 étoiles) d'un signalement résolu.
+  Future<void> rateResolution(Report report, int stars, String? comment);
+
+  /// Signale un contenu abusif (signalement ou commentaire).
+  Future<void> reportAbuse(Report report, String reason);
 }
 
 /// Données de démonstration : 12 signalements = 1 signalé + 3 en cours + 8 résolus
@@ -327,5 +342,30 @@ class MockReportsRepository implements ReportsRepository {
   @override
   Future<void> markNotificationsRead({String? id}) async {
     await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+
+  @override
+  Future<void> deleteNotification(String id) async {
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+
+  @override
+  Future<void> deleteReport(Report report) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<void> updateReportDescription(Report report, String description) async {
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+
+  @override
+  Future<void> rateResolution(Report report, int stars, String? comment) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+  }
+
+  @override
+  Future<void> reportAbuse(Report report, String reason) async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
   }
 }

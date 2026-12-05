@@ -5,8 +5,11 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
+        <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
-        android:label="cityalert"
+        android:label="CityAlert"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Clé API Google Maps SDK (injectée dynamiquement depuis local.properties non suivi par Git) -->

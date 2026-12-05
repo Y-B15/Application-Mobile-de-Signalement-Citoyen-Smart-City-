@@ -10,6 +10,8 @@ import '../../shared/widgets/city_toast.dart';
 import 'widgets/avatar_editor.dart';
 import 'widgets/profile_field.dart';
 import '../../shared/fx/fx_backdrop.dart';
+import '../../core/data/auth_repository.dart';
+import '../../core/services/services.dart';
 
 /// Écran « Modifier le profil » (Figma : « Modifier profil », clair et sombre).
 ///
@@ -48,7 +50,10 @@ class _EditProfilePageState extends State<EditProfilePage> {
 
   /// Vérifie les champs puis enregistre. Les messages d'erreur ne sont pas
   /// dessinés dans Figma : on utilise des toasts.
-  void _save() {
+  bool _saving = false;
+
+  Future<void> _save() async {
+    if (_saving) return;
     final name = _name.text.trim();
     final email = _email.text.trim();
 
@@ -62,13 +67,38 @@ class _EditProfilePageState extends State<EditProfilePage> {
       return;
     }
 
-    profileNotifier.value = profileNotifier.value.copyWith(
-      name: name,
-      email: email,
-      phone: _phone.text.trim(),
-    );
+    _saving = true;
     FocusScope.of(context).unfocus();
-    CityToast.show(context, 'Profil enregistré ✓', icon: Symbols.check_circle_rounded);
+    try {
+      await Services.profile.updateProfile(
+        profileNotifier.value.copyWith(name: name, email: email, phone: _phone.text.trim()),
+      );
+    } on AuthException catch (e) {
+      _saving = false;
+      if (!mounted) return;
+      CityToast.show(
+        context,
+        e.code == AuthErrorCode.requiresRecentLogin
+            ? 'Reconnectez-vous pour changer l’e-mail'
+            : e.message,
+        icon: Symbols.error_rounded,
+      );
+      return;
+    } catch (_) {
+      _saving = false;
+      if (!mounted) return;
+      CityToast.show(context, 'Impossible d’enregistrer. Réessayez.', icon: Symbols.error_rounded);
+      return;
+    }
+
+    _saving = false;
+    if (!mounted) return;
+    final emailPending = profileNotifier.value.email.toLowerCase() != email.toLowerCase();
+    CityToast.show(
+      context,
+      emailPending ? 'Profil enregistré. Confirmez via le lien envoyé à $email' : 'Profil enregistré ✓',
+      icon: Symbols.check_circle_rounded,
+    );
     Navigator.of(context).pop();
   }
 

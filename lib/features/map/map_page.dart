@@ -19,6 +19,8 @@ import 'widgets/locate_button.dart';
 import 'widgets/map_filter_chips.dart';
 import 'widgets/map_search_bar.dart';
 import 'widgets/report_sheet_card.dart';
+import '../../core/services/reports_proxy.dart';
+import '../../core/services/reports_events.dart';
 
 /// Écran « Carte » (Figma : « 2 · Carte » et « 2.2 · Carte après clic »).
 ///
@@ -31,7 +33,7 @@ class MapPage extends StatefulWidget {
     super.key,
     ReportsRepository? repository,
     this.locationService = const LocationService(),
-  }) : repository = repository ?? const MockReportsRepository();
+  }) : repository = repository ?? const ReportsRepositoryProxy();
 
   final ReportsRepository repository;
   final LocationService locationService;
@@ -71,6 +73,7 @@ class _MapPageState extends State<MapPage> {
   void initState() {
     super.initState();
     _loadReports();
+    reportsChanged.addListener(_loadReports);
   }
 
   @override
@@ -81,6 +84,7 @@ class _MapPageState extends State<MapPage> {
 
   @override
   void dispose() {
+    reportsChanged.removeListener(_loadReports);
     _mapController?.dispose();
     super.dispose();
   }
@@ -89,7 +93,13 @@ class _MapPageState extends State<MapPage> {
     try {
       final reports = await widget.repository.fetchMapReports();
       if (!mounted) return;
-      setState(() => _reports = reports);
+      setState(() {
+        _reports = reports;
+        // Close the bottom sheet if its report no longer exists.
+        if (_selected != null && !reports.any((r) => r.id == _selected!.id)) {
+          _selected = null;
+        }
+      });
     } catch (_) {
       if (!mounted) return;
       CityToast.show(

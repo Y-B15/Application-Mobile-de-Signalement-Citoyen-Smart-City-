@@ -11,9 +11,52 @@ import 'features/my_area/my_area_page.dart';
 import 'features/onboarding/onboarding_page.dart';
 import 'core/theme/app_colors.dart';
 import 'core/theme/app_text.dart';
+import 'features/badges/badges_page.dart';
+import 'features/stats/stats_page.dart';
+import 'features/categories/categories_page.dart';
+import 'features/urgent/urgent_report_page.dart';
+import 'features/dashboard/dashboard_page.dart';
+import 'core/services/navigation.dart';
+import 'features/admin/admin_reports_page.dart';
+import 'features/admin/teams_page.dart';
+import 'features/auth/screens/verify_email_page.dart';
+import 'features/errors/error_pages.dart';
+import 'features/legal/legal_page.dart';
+import 'features/offline/queue_page.dart';
+import 'features/onboarding/permissions_page.dart';
+import 'features/splash/splash_page.dart';
+import 'shared/widgets/offline_banner.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'firebase_options.dart';
+import 'core/data/firebase_auth_repository.dart';
+import 'core/services/services.dart';
+import 'core/data/firestore_reports_repository.dart';
+import 'core/data/firebase_profile_repository.dart';
+import 'core/data/firestore_insights_repository.dart';
+import 'core/data/firestore_admin_repository.dart';
+import 'features/admin/admin_gate.dart';
+import 'features/admin/admin_home_page.dart';
+import 'core/state/notifications_watcher.dart';
+import 'core/state/reports_watcher.dart';
 
-void main() {
+
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // 1. Initialize Firebase FIRST
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  Services.auth = FirebaseAuthRepository();
+  Services.reports = FirestoreReportsRepository();
+  Services.profile = FirebaseProfileRepository();
+  startProfileSync(Services.profile);
+  NotificationsWatcher.start();
+  ReportsWatcher.start();
+  Services.insights = FirestoreInsightsRepository();
+  // Services.admin = FirestoreAdminRepository();
+  // ──────────────────────────────────────────────────────────────────────────
+
+
   runApp(const CityAlertApp());
 }
 
@@ -28,23 +71,57 @@ class CityAlertApp extends StatelessWidget {
       builder: (context, mode, _) => MaterialApp(
         title: 'CityAlert',
         debugShowCheckedModeBanner: false,
+        navigatorKey: appNavigatorKey,
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
         themeMode: mode,
         initialRoute: '/',
+        // Bannière « Hors ligne » au-dessus de tous les écrans.
+        builder: (context, child) => Stack(
+          children: [
+            Positioned.fill(child: child ?? const SizedBox.shrink()),
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: SafeArea(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(12, 8, 12, 0),
+                  child: OfflineBanner(),
+                ),
+              ),
+            ),
+          ],
+        ),
+        onUnknownRoute: (settings) =>
+            MaterialPageRoute<void>(builder: (_) => const NotFoundPage()),
         routes: {
-          '/': (context) => OnboardingPage(
-            onFinished: () => Navigator.pushReplacementNamed(context, '/login'),
-          ),
+          '/': (context) => const SplashPage(),
+          '/onboarding': (context) => OnboardingPage(
+                onFinished: () => Navigator.pushReplacementNamed(context, '/login'),
+              ),
           '/login': (context) => const LoginPage(),
           '/register': (context) => const RegisterPage(),
           '/forgot-password': (context) => const ForgotPasswordPage(),
           '/auth/reset-sent': (context) => const ResetSentPage(),
+          '/verify-email': (context) => const VerifyEmailPage(),
+          '/permissions': (context) => const PermissionsPage(),
           '/home': (context) => const HomeShell(),
           '/map': (context) => const MapPage(),
           '/my-area': (context) => const MyAreaPage(),
           '/report': (context) => const ReportPage(),
           '/report-detail': (context) => const ReportDetailPage(),
+          '/badges': (context) => const BadgesPage(),
+          '/stats': (context) => const StatsPage(),
+          '/categories': (context) => const CategoriesPage(),
+          '/urgent': (context) => const UrgentReportPage(),
+          '/dashboard': (context) => const DashboardPage(),
+          '/admin/reports': (context) => const AdminReportsPage(),
+          '/admin/teams': (context) => const TeamsPage(),
+          '/terms': (context) => LegalPage.terms(),
+          '/privacy': (context) => LegalPage.privacy(),
+          '/offline': (context) => const NoConnectionPage(),
+          '/queue': (context) => const QueuePage(),
         },
       ),
     );

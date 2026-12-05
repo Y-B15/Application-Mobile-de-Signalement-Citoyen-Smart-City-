@@ -8,7 +8,6 @@ import '../../core/theme/app_decor.dart';
 import '../../core/theme/app_text.dart';
 import '../../core/theme/theme_controller.dart';
 import '../../shared/widgets/city_app_bar.dart';
-import '../../shared/widgets/city_toast.dart';
 import '../../shared/widgets/city_toggle.dart';
 import '../../shared/widgets/surface_card.dart';
 import '../profile_edit/edit_profile_page.dart';
@@ -17,6 +16,16 @@ import 'widgets/proximity_section.dart';
 import 'widgets/settings_group.dart';
 import 'widgets/theme_section.dart';
 import '../../shared/fx/fx_backdrop.dart';
+import '../dashboard/dashboard_page.dart';
+import 'screens/change_password_page.dart';
+import 'screens/delete_account_page.dart';
+import '../about/about_page.dart';
+import '../language/language_page.dart';
+import '../help/help_page.dart';
+import '../../core/services/services.dart';
+import '../../core/state/locale_store.dart';
+import '../admin/admin_gate.dart';
+import '../admin/admin_home_page.dart';
 
 /// Écran « Paramètres » (Figma : « Paramètres », clair et sombre).
 ///
@@ -56,8 +65,9 @@ class _SettingsPageState extends State<SettingsPage> {
       ),
     );
     if (confirmed == true && mounted) {
-      // Provisoire : la déconnexion réelle viendra avec Firebase Auth.
-      CityToast.show(context, 'Déconnexion bientôt disponible', icon: Symbols.logout_rounded);
+      await Services.auth.signOut();
+      if (!mounted) return;
+      Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
     }
   }
 
@@ -98,10 +108,16 @@ class _SettingsPageState extends State<SettingsPage> {
                             icon: Symbols.lock_rounded,
                             label: 'Changer le mot de passe',
                             showChevron: true,
-                            onTap: () => CityToast.show(
-                              context,
-                              'Changement du mot de passe bientôt disponible',
-                              icon: Symbols.lock_rounded,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const ChangePasswordPage()),
+                            ),
+                          ),
+                          SettingsRow(
+                            icon: Symbols.delete_forever_rounded,
+                            label: 'Supprimer mon compte',
+                            showChevron: true,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const DeleteAccountPage()),
                             ),
                           ),
                         ],
@@ -149,22 +165,41 @@ class _SettingsPageState extends State<SettingsPage> {
                           SettingsRow(
                             icon: Symbols.language_rounded,
                             label: 'Langue',
-                            value: 'Français',
+                            value: localeLabel(localeNotifier.value),
                             showChevron: true,
-                            onTap: () => CityToast.show(
-                              context,
-                              'Langue : Français ✓',
-                              icon: Symbols.language_rounded,
-                            ),
+                            onTap: () async {
+                              await Navigator.of(context).push(
+                                MaterialPageRoute<void>(builder: (_) => const LanguagePage()),
+                              );
+                              if (mounted) setState(() {});
+                            },
                           ),
                           SettingsRow(
                             icon: Symbols.info_rounded,
                             label: 'À propos',
                             showChevron: true,
-                            onTap: () => CityToast.show(
-                              context,
-                              'CityAlert · version 1.0.0',
-                              icon: Symbols.info_rounded,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const AboutPage()),
+                            ),
+                          ),
+                          SettingsRow(
+                            icon: Symbols.help_rounded,
+                            label: 'Aide et contact',
+                            showChevron: true,
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(builder: (_) => const HelpPage()),
+                            ),
+                          ),
+                          AgentOnly(
+                            child: SettingsRow(
+                              icon: Symbols.dashboard_rounded,
+                              label: 'Espace agent',
+                              showChevron: true,
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => const AdminGate(child: AdminHomePage()),
+                                ),
+                              ),
                             ),
                           ),
                           const SettingsRow(

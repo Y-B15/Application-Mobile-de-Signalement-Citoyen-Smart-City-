@@ -14,6 +14,9 @@ import '../comments/comments_page.dart';
 import 'widgets/report_info_card.dart';
 import 'widgets/tracking_timeline.dart';
 import '../../shared/fx/fx_backdrop.dart';
+import '../../core/services/reports_proxy.dart';
+import 'report_actions.dart';
+import '../../shared/widgets/city_button.dart';
 
 /// Écran « Détail du signalement » (Figma : « 4 · Suivi du signalement » et
 /// « 4a · départ Signalé »). Marges 16 / 8, espace de 12 entre la carte du
@@ -22,11 +25,15 @@ class ReportDetailPage extends StatefulWidget {
   const ReportDetailPage({
     super.key,
     required this.report,
+    this.isMine = false,
     ReportsRepository? repository,
-  }) : repository = repository ?? const MockReportsRepository();
+  }) : repository = repository ?? const ReportsRepositoryProxy();
 
   final Report report;
   final ReportsRepository repository;
+
+  /// true quand le signalement appartient à l'utilisateur (modifier / supprimer).
+  final bool isMine;
 
   @override
   State<ReportDetailPage> createState() => _ReportDetailPageState();
@@ -54,6 +61,21 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
     }
   }
 
+  Future<void> _openActions() async {
+    final result = await showReportActions(
+      context,
+      report: widget.report,
+      repository: widget.repository,
+      isMine: widget.isMine,
+    );
+    if (!mounted) return;
+    if (result == ReportActionResult.deleted) {
+      Navigator.of(context).maybePop();
+    } else if (result == ReportActionResult.edited) {
+      _load();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -78,6 +100,18 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
             const SizedBox(height: 12),
             TrackingTimeline(detail: detail),
             const SizedBox(height: 12),
+            if (widget.isMine && detail.report.status == ReportStatus.resolved) ...[
+              CityButton(
+                label: 'Noter la résolution',
+                style: CityButtonStyle.secondary,
+                onPressed: () => showRateResolution(
+                  context,
+                  report: detail.report,
+                  repository: widget.repository,
+                ),
+              ),
+              const SizedBox(height: 12),
+            ],
             _CommentsLink(
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -109,7 +143,12 @@ class _ReportDetailPageState extends State<ReportDetailPage> {
         body: FxBackdrop(preset: FxPreset.detail, imageUrl: _detail?.report.photoUrl, child: SafeArea(
           child: Column(
             children: [
-              const CityAppBar(title: 'Détail du signalement'),
+              CityAppBar(
+                title: 'Détail du signalement',
+                trailingIcon: Symbols.more_vert_rounded,
+                trailingLabel: 'Plus d’options',
+                onTrailingTap: _openActions,
+              ),
               Expanded(child: body),
             ],
           ),

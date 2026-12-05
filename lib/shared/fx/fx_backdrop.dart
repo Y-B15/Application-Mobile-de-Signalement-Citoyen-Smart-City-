@@ -63,6 +63,12 @@ enum FxPreset {
   settings,
   editProfile,
   comments,
+  badges,
+  stats,
+  categories,
+  urgentForm,
+  urgentConfirm,
+  dashboard,
 }
 
 const Map<FxPreset, List<FxLayerSpec>> _presets = {
@@ -117,6 +123,24 @@ const Map<FxPreset, List<FxLayerSpec>> _presets = {
     FxLayerSpec(FxKind.grainy, height: 240, fade: .55, opacity: .9),
   ],
   FxPreset.comments: [FxLayerSpec(FxKind.noise, opacity: .9)],
+  FxPreset.badges: [
+    FxLayerSpec(FxKind.sparkles, height: 260),
+    FxLayerSpec(FxKind.iridescent, height: 260, fade: .6, opacity: .8, cx: 290, cy: 110, radius: 44),
+  ],
+  FxPreset.stats: [FxLayerSpec(FxKind.halftone, height: 220, fade: .5)],
+  FxPreset.categories: [FxLayerSpec(FxKind.pixel, height: 240, fade: .6)],
+  FxPreset.urgentForm: [
+    FxLayerSpec(FxKind.aurora, height: 240, pos: FxPos.bottom),
+    FxLayerSpec(FxKind.thermal, height: 280, fade: .55, hot: true),
+  ],
+  FxPreset.urgentConfirm: [
+    FxLayerSpec(FxKind.aurora, height: 240, pos: FxPos.bottom),
+    FxLayerSpec(FxKind.caustics, height: 320, fade: .55),
+  ],
+  FxPreset.dashboard: [
+    FxLayerSpec(FxKind.blueprint, opacity: .6),
+    FxLayerSpec(FxKind.thermal, height: 360, fade: .55, opacity: .7),
+  ],
 };
 
 /// Horloge partagée par toutes les couches d'un écran (une seule boucle de 60 s).
@@ -344,7 +368,7 @@ class _PieceView extends StatelessWidget {
         if (m.dx != 0 || m.dy != 0) {
           w = Transform.translate(offset: Offset(v.x, v.y), child: w);
         }
-        if (m.fadeMin < 1) w = Opacity(opacity: v.o.clamp(0.0, 1.0), child: w);
+        if (m.fadeMin < 1) w = Opacity(opacity: math.min(1.0, math.max(0.0, v.o)), child: w);
         return w;
       },
     );

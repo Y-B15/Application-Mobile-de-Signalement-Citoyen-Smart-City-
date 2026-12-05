@@ -15,6 +15,7 @@ import 'widgets/comment_input_bar.dart';
 import 'widgets/comment_tile.dart';
 import 'widgets/support_section.dart';
 import '../../shared/fx/fx_backdrop.dart';
+import '../../core/services/reports_proxy.dart';
 
 /// Écran « Commentaires » (Figma : « Commentaires », clair et sombre).
 ///
@@ -26,7 +27,7 @@ class CommentsPage extends StatefulWidget {
     super.key,
     required this.report,
     ReportsRepository? repository,
-  }) : repository = repository ?? const MockReportsRepository();
+  }) : repository = repository ?? const ReportsRepositoryProxy();
 
   final Report report;
   final ReportsRepository repository;

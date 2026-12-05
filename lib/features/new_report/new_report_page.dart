@@ -18,6 +18,10 @@ import 'widgets/description_field.dart';
 import 'widgets/location_section.dart';
 import 'widgets/photo_section.dart';
 import '../../shared/fx/fx_backdrop.dart';
+import '../urgent/urgent_widgets.dart';
+import '../urgent/urgent_report_page.dart';
+import '../../core/services/reports_proxy.dart';
+import '../../core/services/services.dart';
 
 /// Écran « Nouveau signalement » (Figma : « 3 · Nouveau signalement »).
 ///
@@ -30,10 +34,14 @@ class NewReportPage extends StatefulWidget {
     super.key,
     ReportsRepository? repository,
     this.locationService = const LocationService(),
-  }) : repository = repository ?? const MockReportsRepository();
+    this.initialCategory,
+  }) : repository = repository ?? const ReportsRepositoryProxy();
 
   final ReportsRepository repository;
   final LocationService locationService;
+
+  /// Catégorie présélectionnée (depuis l'écran « Catégories »).
+  final ReportCategory? initialCategory;
 
   @override
   State<NewReportPage> createState() => _NewReportPageState();
@@ -43,7 +51,8 @@ class _NewReportPageState extends State<NewReportPage> {
   final TextEditingController _description = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
-  ReportCategory _category = ReportCategory.pothole; // choisie par défaut (Figma)
+  late ReportCategory _category =
+      widget.initialCategory ?? ReportCategory.pothole; // choisie par défaut (Figma)
   String? _photoPath;
 
   PlaceInfo? _place;
@@ -131,19 +140,28 @@ class _NewReportPageState extends State<NewReportPage> {
       return;
     }
 
+    final draft = NewReport(
+      category: _category,
+      description: _description.text.trim(),
+      latitude: place.latitude,
+      longitude: place.longitude,
+      address: place.address,
+      photoPath: _photoPath,
+    );
+
+    // Hors ligne : le signalement est mis en file d'attente et envoyé tout
+    // seul au retour du réseau (voir la bannière « Hors ligne »).
+    if (!Services.connectivity.online.value) {
+      Services.connectivity.enqueue(draft);
+      _showMessage('Hors ligne — signalement en file d’attente', icon: Symbols.wifi_off_rounded);
+      Navigator.of(context).maybePop();
+      return;
+    }
+
     FocusScope.of(context).unfocus();
     setState(() => _isSending = true);
     try {
-      final tracking = await widget.repository.submitReport(
-        NewReport(
-          category: _category,
-          description: _description.text.trim(),
-          latitude: place.latitude,
-          longitude: place.longitude,
-          address: place.address,
-          photoPath: _photoPath,
-        ),
-      );
+      final tracking = await widget.repository.submitReport(draft);
       if (!mounted) return;
       // On remplace le formulaire par l'écran de confirmation : « retour »
       // ramène alors directement à l'écran précédent.
@@ -204,6 +222,12 @@ class _NewReportPageState extends State<NewReportPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        UrgentLink(
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const UrgentReportPage()),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
                         PhotoSection(
                           hasPhoto: _photoPath != null,
                           summary: _photoSummary,

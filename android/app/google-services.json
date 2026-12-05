@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "1066727539441",
+    "project_id": "cityalert-58750",
+    "storage_bucket": "cityalert-58750.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1066727539441:android:e8aec25ad1f72810e65f50",
+        "android_client_info": {
+          "package_name": "com.maville.cityalert.ma"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1066727539441-u1pumeva17n039b1lf470lcuake21bm3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.maville.cityalert.ma",
+            "certificate_hash": "f05b111f72ef3a4c7e7366977deee5d1334196f4"
+          }
+        },
+        {
+          "client_id": "1066727539441-nd6thgi53l9678ccjm0dhs62d716ngss.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAeGEy0z4fMDmblG8JhThR63Uo1S8pR4h4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1066727539441-nd6thgi53l9678ccjm0dhs62d716ngss.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1066727539441-1aa887cf7fqrqmibj0h0p3vktgc6tdt1.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.maville.cityalert.ma"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

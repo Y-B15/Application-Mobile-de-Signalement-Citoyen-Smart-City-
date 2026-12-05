@@ -19,6 +19,12 @@ dependencies:
   geocoding: ^3.0.0
   image_picker: ^1.1.2
   camera: ^0.12.2
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  http: ^1.6.0
+  flutter_image_compress: ^2.5.1
+  google_sign_in: ^7.2.0
 
 dev_dependencies:
   flutter_test:

@@ -5,6 +5,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import '../../core/data/reports_repository.dart';
 import '../../core/models/app_notification.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/theme/app_decor.dart';
 import '../../core/theme/app_text.dart';
 import '../../shared/widgets/city_app_bar.dart';
 import '../../shared/widgets/city_toast.dart';
@@ -13,6 +14,8 @@ import 'widgets/empty_notifications.dart';
 import 'widgets/notification_tile.dart';
 import '../../shared/fx/fx_backdrop.dart';
 import '../../shared/fx/reveal.dart';
+import '../../core/services/reports_proxy.dart';
+import '../../core/state/notifications_watcher.dart';
 
 /// Écran « Notifications » (Figma : « Notifications » et « État vide - Notifications »).
 ///
@@ -20,7 +23,7 @@ import '../../shared/fx/reveal.dart';
 /// 16 / 8, espace de 10. Le bouton ✓✓ en haut à droite marque tout comme lu.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key, ReportsRepository? repository})
-      : repository = repository ?? const MockReportsRepository();
+      : repository = repository ?? const ReportsRepositoryProxy();
 
   final ReportsRepository repository;
 
@@ -37,13 +40,24 @@ class _NotificationsPageState extends State<NotificationsPage> {
   void initState() {
     super.initState();
     _load();
+    NotificationsWatcher.unreadCount.addListener(_onLiveChange);
   }
 
-  Future<void> _load() async {
-    setState(() {
-      _isLoading = true;
-      _hasError = false;
-    });
+  @override
+  void dispose() {
+    NotificationsWatcher.unreadCount.removeListener(_onLiveChange);
+    super.dispose();
+  }
+
+  void _onLiveChange() => _load(silent: true);
+
+  Future<void> _load({bool silent = false}) async {
+    if (!silent) {
+      setState(() {
+        _isLoading = true;
+        _hasError = false;
+      });
+    }
     try {
       final items = await widget.repository.fetchNotifications();
       if (!mounted) return;
@@ -54,7 +68,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _hasError = true;
+        if (!silent) _hasError = true;
         _isLoading = false;
       });
     }
@@ -157,11 +171,27 @@ class _NotificationsPageState extends State<NotificationsPage> {
         Reveal(
           key: ValueKey('reveal-${n.id}'),
           delay: Reveal.stagger(items.indexOf(n)),
+          child: Dismissible(
+          key: ValueKey('dismiss-${n.id}'),
+          direction: DismissDirection.endToStart,
+          background: Container(
+            alignment: Alignment.centerRight,
+            padding: const EdgeInsets.only(right: 20),
+            decoration: BoxDecoration(
+              color: context.colors.urgent,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+            ),
+            child: Icon(Symbols.delete_rounded, color: context.colors.onPrimary),
+          ),
+          onDismissed: (_) {
+            widget.repository.deleteNotification(n.id);
+            setState(() => _items = _items.where((e) => e.id != n.id).toList());
+          },
           child: NotificationTile(
           key: ValueKey(n.id),
           notification: n,
           onTap: () => _markRead(n),
-        )),
+        ))),
       ],
     ];
   }

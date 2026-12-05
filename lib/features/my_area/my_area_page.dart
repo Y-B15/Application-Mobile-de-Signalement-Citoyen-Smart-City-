@@ -21,6 +21,15 @@ import 'widgets/profile_header.dart';
 import 'widgets/stats_card.dart';
 import '../../shared/fx/fx_backdrop.dart';
 import '../../shared/fx/reveal.dart';
+import '../badges/badges_page.dart';
+import '../stats/stats_page.dart';
+import '../categories/categories_page.dart';
+import '../../core/services/reports_proxy.dart';
+import '../../core/state/notifications_watcher.dart';
+import '../../core/services/reports_events.dart';
+import '../../core/data/insights_repository.dart';
+import '../../core/models/insights.dart';
+import '../../core/services/services.dart';
 
 /// Écran « Mon espace » (Figma : « 5 · Mon espace », clair et sombre).
 /// La barre de navigation du bas est fournie par `HomeShell`.
@@ -30,7 +39,7 @@ import '../../shared/fx/reveal.dart';
 class MyAreaPage extends StatefulWidget {
   /// [repository] choisit la source des données (démo aujourd'hui, Firestore demain).
   const MyAreaPage({super.key, ReportsRepository? repository})
-      : repository = repository ?? const MockReportsRepository();
+      : repository = repository ?? const ReportsRepositoryProxy();
 
   final ReportsRepository repository;
 
@@ -40,7 +49,30 @@ class MyAreaPage extends StatefulWidget {
 
 class _MyAreaPageState extends State<MyAreaPage> {
   // Utilisateur de démonstration (viendra de Firebase Auth plus tard).
-  static const String _userSubtitle = 'Citoyen · Casablanca';
+  String _badgesSub = 'Vos points et badges';
+  String _statsSub = 'Résolution et tendance';
+  String _catsSub = 'Catégories de signalement';
+
+  Future<void> _loadSummaries() async {
+    try {
+      final r = await Future.wait<Object>([
+        Services.insights.fetchBadges(),
+        Services.insights.fetchStats(StatsPeriod.month),
+        Services.insights.fetchCategories(),
+      ]);
+      if (!mounted) return;
+      final b = r[0] as BadgesSummary;
+      final s = r[1] as StatsSnapshot;
+      final cats = r[2] as List<CategoryStat>;
+      setState(() {
+        _badgesSub = '${b.points} pts · ${b.level}';
+        _statsSub = '${s.rate} % résolus ce mois-ci';
+        _catsSub = '${cats.length} catégories de signalement';
+      });
+    } catch (_) {
+      // On garde les textes neutres si le chargement échoue.
+    }
+  }
 
   List<Report> _reports = const [];
   bool _isLoading = true;
@@ -51,7 +83,16 @@ class _MyAreaPageState extends State<MyAreaPage> {
   void initState() {
     super.initState();
     _loadReports();
+    reportsChanged.addListener(_onLiveChange);
   }
+
+  @override
+  void dispose() {
+    reportsChanged.removeListener(_onLiveChange);
+    super.dispose();
+  }
+
+  void _onLiveChange() => _loadReports(showLoader: false);
 
   /// Charge les signalements. [showLoader] est false pour le « tirer pour
   /// rafraîchir », qui affiche déjà son propre indicateur.
@@ -70,6 +111,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
         _reports = reports;
         _hasError = false;
         _isLoading = false;
+        _loadSummaries();
       });
     } catch (_) {
       if (!mounted) return;
@@ -136,7 +178,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
                     ValueListenableBuilder<UserProfile>(
                       valueListenable: profileNotifier,
                       builder: (context, profile, _) =>
-                          ProfileHeader(name: profile.name, subtitle: _userSubtitle),
+                          ProfileHeader(name: profile.name, subtitle: profile.email.isEmpty ? 'Citoyen' : profile.email),
                     ),
                     const SizedBox(height: 12),
                     StatsCard(
@@ -147,15 +189,48 @@ class _MyAreaPageState extends State<MyAreaPage> {
                     ),
                     const SizedBox(height: 12),
                     _Section(
+                      title: 'Activité',
+                      children: [
+                        AccountRow(
+                          icon: Symbols.workspace_premium_rounded,
+                          title: 'Mes badges',
+                          subtitle: _badgesSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const BadgesPage()),
+                          ),
+                        ),
+                        AccountRow(
+                          icon: Symbols.bar_chart_rounded,
+                          title: 'Statistiques',
+                          subtitle: _statsSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const StatsPage()),
+                          ),
+                        ),
+                        AccountRow(
+                          icon: Symbols.category_rounded,
+                          title: 'Catégories',
+                          subtitle: _catsSub,
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const CategoriesPage()),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    _Section(
                       title: 'Compte',
                       children: [
-                        // Ligne ajoutée hors maquette : Figma ne montre pas comment
-                        // on arrive sur les notifications.
-                        AccountRow(
-                          icon: Symbols.notifications_rounded,
-                          title: 'Notifications',
-                          subtitle: 'Vos alertes et mises à jour',
-                          onTap: _openNotifications,
+                        ValueListenableBuilder<int>(
+                          valueListenable: NotificationsWatcher.unreadCount,
+                          builder: (_, n, __) => AccountRow(
+                            icon: Symbols.notifications_rounded,
+                            title: 'Notifications',
+                            subtitle: n == 0
+                                ? 'Vos alertes et mises à jour'
+                                : '$n non lue${n > 1 ? 's' : ''}',
+                            onTap: _openNotifications,
+                          ),
                         ),
                         AccountRow(
                           icon: Symbols.settings_rounded,
@@ -214,7 +289,7 @@ class _MyAreaPageState extends State<MyAreaPage> {
           report: report,
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => ReportDetailPage(report: report),
+              builder: (_) => ReportDetailPage(report: report, isMine: true),
             ),
           ),
         )),

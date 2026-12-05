@@ -9,6 +9,7 @@ import '../../../core/utils/date_format.dart';
 import '../../../shared/widgets/report_icons.dart';
 import '../../../shared/widgets/status_badge.dart';
 import '../../../shared/widgets/surface_card.dart';
+import '../photo_viewer_page.dart';
 
 /// Grande carte du signalement (Figma : « Report Card », padding 12, espace 8) :
 /// service concerné, photo, titre + numéro + statut, adresse, date, coordonnées
@@ -132,7 +133,15 @@ class _Photo extends StatelessWidget {
       child: Icon(Symbols.image_rounded, size: 32, color: c.caption),
     );
 
-    return ClipRRect(
+    return GestureDetector(
+      onTap: photoUrl == null
+          ? null
+          : () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => PhotoViewerPage(url: photoUrl!)),
+              ),
+      child: Hero(
+        tag: photoUrl ?? 'no-photo',
+        child: ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.md),
       child: SizedBox(
         height: 140,
@@ -145,6 +154,7 @@ class _Photo extends StatelessWidget {
                 errorBuilder: (_, __, ___) => placeholder,
               ),
       ),
+    ))
     );
   }
 }
