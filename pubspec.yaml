@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   # Inter : la police du design system (téléchargée au premier lancement).
   google_fonts: ^6.2.2
   # Material Symbols Rounded : les mêmes icônes que dans Figma.
@@ -27,6 +29,7 @@ dependencies:
   google_sign_in: ^7.2.0
   firebase_app_check: ^0.5.2
   permission_handler: 12.0.1
+  shared_preferences: ^2.5.6
 
 dev_dependencies:
   flutter_test:

@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -65,7 +67,7 @@ class CommentInputBar extends StatelessWidget {
                   cursorColor: c.primary,
                   style: AppText.body(c.text),
                   decoration: InputDecoration.collapsed(
-                    hintText: 'Ajouter un commentaire…',
+                    hintText: tr('Ajouter un commentaire…'),
                     hintStyle: AppText.body(c.caption),
                   ),
                 ),

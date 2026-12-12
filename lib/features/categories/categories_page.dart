@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/models/report.dart';

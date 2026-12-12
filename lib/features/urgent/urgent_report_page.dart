@@ -1,6 +1,8 @@
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/services/location_service.dart';
@@ -175,7 +177,7 @@ class _UrgentReportPageState extends State<UrgentReportPage> {
                           maxLength: 300,
                           style: AppText.body(c.text),
                           decoration: InputDecoration(
-                            hintText: 'Ex. : câble électrique tombé sur le trottoir, personne à proximité…',
+                            hintText: tr('Ex. : câble électrique tombé sur le trottoir, personne à proximité…'),
                             hintStyle: AppText.body(c.caption),
                             filled: true,
                             fillColor: c.surface,

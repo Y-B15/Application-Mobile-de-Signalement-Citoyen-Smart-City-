@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:flutter/material.dart' hide Text;
 
 /// Avatar rond : photo de profil si elle existe, sinon les initiales.
 /// Fichier : lib/shared/widgets/user_avatar.dart

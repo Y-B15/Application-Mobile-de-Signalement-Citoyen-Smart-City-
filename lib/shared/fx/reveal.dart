@@ -1,6 +1,7 @@
+import 'package:cityalert/core/i18n/text.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
 bool _reduced(BuildContext context) =>
     MediaQuery.maybeOf(context)?.disableAnimations ?? false;

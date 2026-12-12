@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
 import '../../../core/theme/app_colors.dart';
@@ -44,7 +46,7 @@ class DescriptionField extends StatelessWidget {
                   cursorColor: c.primary,
                   style: AppText.body(c.text),
                   decoration: InputDecoration.collapsed(
-                    hintText: 'Décrivez le problème (taille, danger, repère proche)…',
+                    hintText: tr('Décrivez le problème (taille, danger, repère proche)…'),
                     hintStyle: AppText.body(c.caption),
                   ),
                 ),

@@ -1,6 +1,7 @@
+import 'package:cityalert/core/i18n/text.dart';
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../../core/data/auth_repository.dart';

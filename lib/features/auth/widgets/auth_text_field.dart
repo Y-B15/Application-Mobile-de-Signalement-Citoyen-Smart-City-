@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
+import 'package:flutter/material.dart' hide Text;
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_decor.dart';
@@ -112,7 +114,7 @@ class _AuthTextFieldState extends State<AuthTextField> {
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
-                    hintText: widget.hintText,
+                    hintText: tr(widget.hintText),
                     hintStyle: AppText.body(c.caption),
                   ),
                 ),

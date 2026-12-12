@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/symbols.dart';
 
@@ -162,7 +164,7 @@ class _EditDescriptionSheetState extends State<_EditDescriptionSheet> {
               maxLength: 300,
               style: AppText.body(c.text),
               decoration: InputDecoration(
-                hintText: 'Décrivez le problème…',
+                hintText: tr('Décrivez le problème…'),
                 hintStyle: AppText.body(c.caption),
                 filled: true,
                 fillColor: c.background,
@@ -274,7 +276,7 @@ Future<bool> showRateResolution(
                   maxLength: 200,
                   style: AppText.body(c.text),
                   decoration: InputDecoration(
-                    hintText: 'Un commentaire ? (facultatif)',
+                    hintText: tr('Un commentaire ? (facultatif)'),
                     hintStyle: AppText.body(c.caption),
                     filled: true,
                     fillColor: c.background,

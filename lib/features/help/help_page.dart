@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:cityalert/core/i18n/text.dart';
+import 'package:cityalert/core/i18n/translator.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:material_symbols_icons/symbols.dart';
 
 import '../../core/theme/app_colors.dart';
@@ -159,7 +161,7 @@ class _ContactSheetState extends State<_ContactSheet> {
                 if (_error != null) setState(() => _error = null);
               },
               decoration: InputDecoration(
-                hintText: 'Votre message…',
+                hintText: tr('Votre message…'),
                 hintStyle: AppText.body(c.caption),
                 filled: true,
                 fillColor: c.background,
