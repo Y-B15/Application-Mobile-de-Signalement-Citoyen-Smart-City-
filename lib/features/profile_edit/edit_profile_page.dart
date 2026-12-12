@@ -12,6 +12,7 @@ import 'widgets/profile_field.dart';
 import '../../shared/fx/fx_backdrop.dart';
 import '../../core/data/auth_repository.dart';
 import '../../core/services/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 /// Écran « Modifier le profil » (Figma : « Modifier profil », clair et sombre).
 ///
@@ -139,12 +140,13 @@ class _EditProfilePageState extends State<EditProfilePage> {
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 8),
                                 child: Center(
-                                  child: AvatarEditor(
-                                    initials: initials,
-                                    onEdit: () => CityToast.show(
-                                      context,
-                                      'Changement de photo bientôt disponible',
-                                      icon: Symbols.photo_camera_rounded,
+                                  child: ValueListenableBuilder<UserProfile>(
+                                    valueListenable: profileNotifier,
+                                    builder: (_, p, __) => AvatarEditor(
+                                      initials: initials,
+                                      photoUrl: p.photoUrl,
+                                      uploading: _uploadingPhoto,
+                                      onEdit: _changePhoto,
                                     ),
                                   ),
                                 ),
@@ -191,5 +193,66 @@ class _EditProfilePageState extends State<EditProfilePage> {
         )),
       ),
     );
+  }
+  bool _uploadingPhoto = false;
+
+  Future<void> _changePhoto() async {
+    if (_uploadingPhoto) return;
+    final hasPhoto = (profileNotifier.value.photoUrl ?? '').isNotEmpty;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: context.colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            ListTile(
+              leading: const Icon(Symbols.photo_camera_rounded),
+              title: const Text('Prendre une photo'),
+              onTap: () => Navigator.pop(sheet, 'camera'),
+            ),
+            ListTile(
+              leading: const Icon(Symbols.photo_library_rounded),
+              title: const Text('Choisir dans la galerie'),
+              onTap: () => Navigator.pop(sheet, 'gallery'),
+            ),
+            if (hasPhoto)
+              ListTile(
+                leading: const Icon(Symbols.delete_rounded),
+                title: const Text('Supprimer la photo'),
+                onTap: () => Navigator.pop(sheet, 'remove'),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+
+    setState(() => _uploadingPhoto = true);
+    try {
+      if (choice == 'remove') {
+        await Services.profile.updateProfile(profileNotifier.value.copyWith(clearPhoto: true));
+      } else {
+        final picked = await ImagePicker().pickImage(
+          source: choice == 'camera' ? ImageSource.camera : ImageSource.gallery,
+          maxWidth: 1024,
+          imageQuality: 85,
+        );
+        if (picked == null) return;
+        await Services.profile.uploadAvatar(picked.path);
+      }
+      if (!mounted) return;
+      CityToast.show(context, 'Photo de profil mise à jour ✓', icon: Symbols.check_circle_rounded);
+    } catch (_) {
+      if (!mounted) return;
+      CityToast.show(context, 'Impossible de changer la photo. Réessayez.', icon: Symbols.error_rounded);
+    } finally {
+      if (mounted) setState(() => _uploadingPhoto = false);
+    }
   }
 }

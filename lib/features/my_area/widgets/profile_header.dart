@@ -3,14 +3,21 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/surface_card.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
 /// Carte de profil : avatar rond de 52 px avec initiales, nom et ville.
 /// Figma : « Profile Header » (padding 8, espace 12, hauteur 68).
 class ProfileHeader extends StatelessWidget {
-  const ProfileHeader({super.key, required this.name, required this.subtitle});
+  const ProfileHeader({
+    super.key,
+    required this.name,
+    required this.subtitle,
+    this.photoUrl,
+  });
 
   final String name;
   final String subtitle;
+  final String? photoUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +27,12 @@ class ProfileHeader extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
-            child: Text(_initials(name), style: AppText.cardTitle(c.onPrimary)),
+          UserAvatar(
+            initials: _initials(name),
+            photoUrl: photoUrl,
+            size: 52,
+            background: c.primary,
+            textStyle: AppText.cardTitle(c.onPrimary),
           ),
           const SizedBox(width: 12),
           Expanded(

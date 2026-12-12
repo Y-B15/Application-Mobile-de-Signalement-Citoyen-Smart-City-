@@ -16,7 +16,6 @@ import 'widgets/proximity_section.dart';
 import 'widgets/settings_group.dart';
 import 'widgets/theme_section.dart';
 import '../../shared/fx/fx_backdrop.dart';
-import '../dashboard/dashboard_page.dart';
 import 'screens/change_password_page.dart';
 import 'screens/delete_account_page.dart';
 import '../about/about_page.dart';
@@ -26,6 +25,7 @@ import '../../core/services/services.dart';
 import '../../core/state/locale_store.dart';
 import '../admin/admin_gate.dart';
 import '../admin/admin_home_page.dart';
+import '../../shared/widgets/user_avatar.dart';
 
 /// Écran « Paramètres » (Figma : « Paramètres », clair et sombre).
 ///
@@ -243,12 +243,12 @@ class _ProfileCard extends StatelessWidget {
         onTap: onTap,
         child: Row(
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.tint(c.primary), shape: BoxShape.circle),
-              child: Text(profile.initials, style: AppText.title(c.primary)),
+            UserAvatar(
+              initials: profile.initials,
+              photoUrl: profile.photoUrl,
+              size: 56,
+              background: c.tint(c.primary),
+              textStyle: AppText.title(c.primary),
             ),
             const SizedBox(width: 14),
             Expanded(

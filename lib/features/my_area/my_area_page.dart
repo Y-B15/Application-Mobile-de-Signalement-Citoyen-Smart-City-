@@ -27,7 +27,6 @@ import '../categories/categories_page.dart';
 import '../../core/services/reports_proxy.dart';
 import '../../core/state/notifications_watcher.dart';
 import '../../core/services/reports_events.dart';
-import '../../core/data/insights_repository.dart';
 import '../../core/models/insights.dart';
 import '../../core/services/services.dart';
 
@@ -177,8 +176,11 @@ class _MyAreaPageState extends State<MyAreaPage> {
                     // Le nom suit « Modifier le profil ».
                     ValueListenableBuilder<UserProfile>(
                       valueListenable: profileNotifier,
-                      builder: (context, profile, _) =>
-                          ProfileHeader(name: profile.name, subtitle: profile.email.isEmpty ? 'Citoyen' : profile.email),
+                      builder: (context, profile, _) => ProfileHeader(
+                        name: profile.name,
+                        subtitle: profile.email.isEmpty ? 'Citoyen' : profile.email,
+                        photoUrl: profile.photoUrl,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     StatsCard(

@@ -5,14 +5,16 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_decor.dart';
 import '../../../core/theme/app_text.dart';
 import '../../../shared/widgets/surface_card.dart';
+import '../../../shared/widgets/user_avatar.dart';
 
-/// Barre de recherche flottante (Figma : « Search », 328 × 52, rayon 8).
-/// Padding gauche 20 / droit 12, espace 12 : loupe, texte, avatar de 34 px.
+/// Barre de recherche flottante (Figma : « Search », rayon 8). Toucher la barre
+/// ouvre l'écran de recherche. À droite : la photo de profil ou les initiales.
+/// Fichier : lib/features/map/widgets/map_search_bar.dart
 class MapSearchBar extends StatelessWidget {
-  const MapSearchBar({super.key, required this.initials, required this.onTap});
+  const MapSearchBar({super.key, required this.initials, required this.onTap, this.photoUrl});
 
-  /// Initiales de l'utilisateur affichées dans l'avatar (« YB »).
   final String initials;
+  final String? photoUrl;
   final VoidCallback onTap;
 
   @override
@@ -31,20 +33,19 @@ class MapSearchBar extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Rechercher une adresse…',
+                'Rechercher un signalement ou une adresse…',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppText.body(c.caption),
               ),
             ),
             const SizedBox(width: 12),
-            Container(
-              width: 34,
-              height: 34,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: c.primary, shape: BoxShape.circle),
-              // Dans Figma le texte de l'avatar est en couleur « surface ».
-              child: Text(initials, style: AppText.captionStrong(c.surface)),
+            UserAvatar(
+              initials: initials,
+              photoUrl: photoUrl,
+              size: 34,
+              background: c.primary,
+              textStyle: AppText.captionStrong(c.surface),
             ),
           ],
         ),

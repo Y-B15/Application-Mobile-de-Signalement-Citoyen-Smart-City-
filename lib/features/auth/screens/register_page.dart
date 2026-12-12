@@ -11,6 +11,7 @@ import '../../../shared/widgets/city_app_bar.dart';
 import '../../../shared/widgets/city_button.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_widgets.dart';
+import '../../../shared/widgets/human_check.dart';
 
 /// Écran « Créer un compte » : nom, e-mail, mot de passe (jauge de force),
 /// confirmation et acceptation des conditions.
@@ -58,6 +59,8 @@ class _RegisterPageState extends State<RegisterPage> {
 
   Future<void> _submit() async {
     if (!_validate()) return;
+    if (!await HumanCheck.verify(context)) return;
+    if (!mounted) return;
     FocusScope.of(context).unfocus();
     setState(() {
       _loading = true;

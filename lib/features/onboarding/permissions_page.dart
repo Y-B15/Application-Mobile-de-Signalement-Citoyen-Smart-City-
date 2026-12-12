@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:material_symbols_icons/symbols.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_decor.dart';
@@ -9,11 +10,14 @@ import '../../shared/fx/reveal.dart';
 import '../../shared/widgets/city_button.dart';
 import '../../shared/widgets/surface_card.dart';
 
-/// Écran « Autorisations » (après la création du compte) : explique pourquoi
-/// l'application demande la position, l'appareil photo et les notifications.
+/// Écran « Autorisations » (après la création du compte) : demande réellement
+/// la position, l'appareil photo et les notifications.
+/// Fichier : lib/features/onboarding/permissions_page.dart
 ///
-/// Pour l'instant l'état « autorisé » est local à l'écran ; branchez
-/// `permission_handler` dans [_request] pour demander les vraies permissions.
+/// - Refus simple : le bouton reste « Autoriser » et on peut réessayer.
+/// - Refus définitif (Android ne redemande plus) : le bouton devient « Réglages »
+///   et ouvre les réglages de l'application.
+/// - Au retour des réglages, l'état est relu automatiquement.
 class PermissionsPage extends StatefulWidget {
   const PermissionsPage({super.key});
 
@@ -21,30 +25,85 @@ class PermissionsPage extends StatefulWidget {
   State<PermissionsPage> createState() => _PermissionsPageState();
 }
 
-class _PermissionsPageState extends State<PermissionsPage> {
+class _PermissionsPageState extends State<PermissionsPage> with WidgetsBindingObserver {
   static const List<(IconData, String, String)> _items = [
     (Symbols.my_location_rounded, 'Position', 'Pour localiser automatiquement le problème que vous signalez.'),
     (Symbols.photo_camera_rounded, 'Appareil photo', 'Pour prendre une photo du problème directement dans l’application.'),
     (Symbols.notifications_rounded, 'Notifications', 'Pour suivre l’avancement de vos signalements en temps réel.'),
   ];
 
+  static const List<Permission> _permissions = [
+    Permission.locationWhenInUse,
+    Permission.camera,
+    Permission.notification,
+  ];
+
   final Set<int> _granted = {};
+  final Set<int> _blocked = {}; // refus définitif : passer par les réglages
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refresh();
+  }
+
+  void _apply(int i, PermissionStatus status) {
+    if (!mounted) return;
+    setState(() {
+      if (status.isGranted || status.isLimited) {
+        _granted.add(i);
+        _blocked.remove(i);
+      } else {
+        _granted.remove(i);
+        if (status.isPermanentlyDenied) {
+          _blocked.add(i);
+        } else {
+          _blocked.remove(i);
+        }
+      }
+    });
+  }
+
+  Future<void> _refresh() async {
+    for (var i = 0; i < _permissions.length; i++) {
+      _apply(i, await _permissions[i].status);
+    }
+  }
 
   Future<void> _request(int i) async {
-    // TODO(backend): remplacer par permission_handler (Permission.location, .camera, .notification).
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-    if (!mounted) return;
-    setState(() => _granted.add(i));
+    if (_busy) return;
+    if (_blocked.contains(i)) {
+      await openAppSettings();
+      return;
+    }
+    _busy = true;
+    try {
+      _apply(i, await _permissions[i].request());
+    } finally {
+      _busy = false;
+    }
   }
 
   Future<void> _all() async {
     for (var i = 0; i < _items.length; i++) {
-      if (!_granted.contains(i)) await _request(i);
+      if (!_granted.contains(i) && !_blocked.contains(i)) await _request(i);
     }
   }
 
-  void _continue() =>
-      Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
+  void _continue() => Navigator.pushNamedAndRemoveUntil(context, '/home', (route) => false);
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +134,7 @@ class _PermissionsPageState extends State<PermissionsPage> {
                       title: _items[i].$2,
                       text: _items[i].$3,
                       granted: _granted.contains(i),
+                      blocked: _blocked.contains(i),
                       onAllow: () => _request(i),
                     ),
                   ),
@@ -107,6 +167,7 @@ class _PermissionCard extends StatelessWidget {
     required this.title,
     required this.text,
     required this.granted,
+    required this.blocked,
     required this.onAllow,
   });
 
@@ -114,12 +175,13 @@ class _PermissionCard extends StatelessWidget {
   final String title;
   final String text;
   final bool granted;
+  final bool blocked;
   final VoidCallback onAllow;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final tone = granted ? c.resolved : c.primary;
+    final tone = granted ? c.resolved : (blocked ? c.urgent : c.primary);
     return SurfaceCard(
       radius: AppRadius.lg,
       padding: const EdgeInsets.all(14),
@@ -149,7 +211,7 @@ class _PermissionCard extends StatelessWidget {
           else
             TextButton(
               onPressed: onAllow,
-              child: Text('Autoriser', style: AppText.bodyStrong(c.primary)),
+              child: Text(blocked ? 'Réglages' : 'Autoriser', style: AppText.bodyStrong(tone)),
             ),
         ],
       ),

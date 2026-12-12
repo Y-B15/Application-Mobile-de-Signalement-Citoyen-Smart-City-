@@ -19,6 +19,7 @@ import 'widgets/locate_button.dart';
 import 'widgets/map_filter_chips.dart';
 import 'widgets/map_search_bar.dart';
 import 'widgets/report_sheet_card.dart';
+import 'map_search_page.dart';
 import '../../core/services/reports_proxy.dart';
 import '../../core/services/reports_events.dart';
 
@@ -213,6 +214,26 @@ class _MapPageState extends State<MapPage> {
     );
   }
 
+  Future<void> _openSearch() async {
+    final result = await Navigator.of(context).push<MapSearchResult>(
+      MaterialPageRoute<MapSearchResult>(builder: (_) => MapSearchPage(reports: _reports)),
+    );
+    if (result == null || !mounted) return;
+
+    final r = result.report;
+    if (r != null && r.latitude != null && r.longitude != null) {
+      setState(() {
+        _selected = r;
+        _sheetReport = r;
+      });
+      await _mapController?.animateCamera(
+        CameraUpdate.newLatLngZoom(LatLng(r.latitude!, r.longitude!), 17),
+      );
+    } else if (result.position != null) {
+      await _mapController?.animateCamera(CameraUpdate.newLatLngZoom(result.position!, 16));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -263,11 +284,8 @@ class _MapPageState extends State<MapPage> {
                 valueListenable: profileNotifier,
                 builder: (context, profile, _) => MapSearchBar(
                   initials: profile.initials,
-                  onTap: () => CityToast.show(
-                  context,
-                  'Recherche bientôt disponible',
-                  icon: Symbols.search_rounded,
-                ),
+                  photoUrl: profile.photoUrl,
+                  onTap: _openSearch,
                 ),
               ),
             ),

@@ -13,6 +13,7 @@ import '../widgets/auth_divider.dart';
 import '../widgets/auth_google_button.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_widgets.dart';
+import '../../../shared/widgets/human_check.dart';
 
 /// Écran « Connexion » (Figma : « 1 · Connexion », clair et sombre).
 ///
@@ -28,6 +29,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _email = TextEditingController();
   final TextEditingController _password = TextEditingController();
+  int _failures = 0;
   bool _obscure = true;
   bool _loading = false;
   bool _googleLoading = false;
@@ -68,7 +70,10 @@ class _LoginPageState extends State<LoginPage> {
       );
     } on AuthException catch (e) {
       if (!mounted) return;
-      setState(() => _error = e.message);
+      setState(() {
+        _error = e.message;
+        if (e.code == AuthErrorCode.invalidCredentials) _failures++;
+      });
     } catch (_) {
       if (!mounted) return;
       setState(() => _error = const AuthException(AuthErrorCode.unknown).message);
@@ -82,8 +87,12 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!_validate()) return;
+    if (_failures >= 3) {
+      if (!await HumanCheck.verify(context)) return;
+      if (!mounted) return;
+    }
     _run(() => Services.auth.signInWithEmail(_email.text, _password.text), google: false);
   }
 

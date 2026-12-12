@@ -11,6 +11,7 @@ import '../../../shared/widgets/city_app_bar.dart';
 import '../../../shared/widgets/city_button.dart';
 import '../widgets/auth_text_field.dart';
 import '../widgets/auth_widgets.dart';
+import '../../../shared/widgets/human_check.dart';
 
 /// Écran « Mot de passe oublié » : e-mail, envoi du lien de réinitialisation.
 class ForgotPasswordPage extends StatefulWidget {
@@ -35,6 +36,8 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   Future<void> _submit() async {
     final e = Validators.email(_email.text);
     setState(() => _emailError = e);
+    if (!await HumanCheck.verify(context)) return;
+    if (!mounted) return;
     if (e != null) return;
     FocusScope.of(context).unfocus();
     setState(() {

@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as fb;
 import 'package:flutter/foundation.dart';
 
+import '../services/photo_uploader.dart';
 import '../state/profile_store.dart';
 import 'auth_repository.dart';
 import 'profile_repository.dart';
@@ -26,6 +27,7 @@ class FirebaseProfileRepository implements ProfileRepository {
       name: display.isNotEmpty ? display : (email.contains('@') ? email.split('@').first : ''),
       email: email,
       phone: '',
+      photoUrl: u.photoURL,
     );
   }
 
@@ -44,9 +46,12 @@ class FirebaseProfileRepository implements ProfileRepository {
       final m = snap.data();
       if (m == null) return base;
       final name = ((m['name'] as String?) ?? '').trim();
-      return base.copyWith(
+      final photo = m.containsKey('photoUrl') ? m['photoUrl'] as String? : base.photoUrl;
+      return UserProfile(
         name: name.isNotEmpty ? name : base.name,
+        email: base.email,
         phone: (m['phone'] as String?) ?? '',
+        photoUrl: (photo == null || photo.isEmpty) ? null : photo,
       );
     } catch (e) {
       debugPrint('fetchProfile failed: $e');
@@ -85,15 +90,25 @@ class FirebaseProfileRepository implements ProfileRepository {
     await _db.collection('users').doc(user.uid).update({
       'name': name,
       'phone': profile.phone.trim(),
+      'photoUrl': profile.photoUrl,
     });
 
     // L'e-mail affiché reste celui du compte tant que le lien n'est pas confirmé.
     profileNotifier.value = profile.copyWith(name: name, email: user.email ?? profile.email);
   }
 
-  /// La photo sera envoyée dans Firebase Storage plus tard (étape photos).
+  /// Envoie la photo vers Cloudinary, l'enregistre dans le profil et met à jour
+  /// l'affichage partout. Retourne l'adresse de l'image.
   @override
-  Future<String> uploadAvatar(String localPath) async => localPath;
+  Future<String> uploadAvatar(String localPath) async {
+    final user = _requireUser();
+    final url = await PhotoUploader.upload(localPath);
+    if (url == null) throw StateError('Cloudinary non configuré');
+    await _db.collection('users').doc(user.uid).update({'photoUrl': url});
+    await user.updatePhotoURL(url);
+    profileNotifier.value = profileNotifier.value.copyWith(photoUrl: url);
+    return url;
+  }
 }
 
 StreamSubscription<fb.User?>? _profileSub;

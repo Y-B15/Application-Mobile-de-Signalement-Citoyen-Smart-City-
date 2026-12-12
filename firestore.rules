@@ -1,0 +1,80 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAgent() {
+      return signedIn() &&
+        get(/databases/$(db)/documents/users/$(request.auth.uid)).data.role in ['agent', 'admin'];
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid
+                    && request.resource.data.role == 'citizen'
+                    && request.resource.data.points == 0;
+      allow update: if signedIn() && request.auth.uid == uid
+                    && !request.resource.data.diff(resource.data)
+                         .affectedKeys().hasAny(['role', 'points', 'level']);
+      allow delete: if signedIn() && request.auth.uid == uid;
+
+      match /notifications/{id} {
+        allow read, update, delete: if signedIn() && request.auth.uid == uid;
+        allow create: if signedIn()
+                      && request.resource.data.keys().hasOnly(['text', 'tone', 'isRead', 'createdAt'])
+                      && request.resource.data.isRead == false;
+      }
+      match /badges/{id} { allow read: if signedIn() && request.auth.uid == uid; }
+    }
+
+    match /reports/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+                    && request.resource.data.authorUid == request.auth.uid
+                    && request.resource.data.status == 'reported';
+      allow update: if signedIn() &&
+                    ((resource.data.authorUid == request.auth.uid
+                      && resource.data.status != 'resolved')
+                     || isAgent());
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid
+                    && resource.data.status != 'resolved';
+
+      match /comments/{c} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+                      && request.resource.data.authorUid == request.auth.uid
+                      && request.resource.data.likedBy.size() == 0
+                      && (request.resource.data.isOfficial == false || isAgent());
+        allow update: if signedIn() && (
+            resource.data.authorUid == request.auth.uid
+            || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likedBy'])
+                && request.resource.data.likedBy.toSet()
+                     .difference(resource.data.likedBy.toSet())
+                     .difference([request.auth.uid].toSet()).size() == 0
+                && resource.data.likedBy.toSet()
+                     .difference(request.resource.data.likedBy.toSet())
+                     .difference([request.auth.uid].toSet()).size() == 0));
+        allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+      }
+      match /supports/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && request.auth.uid == uid;
+      }
+      match /ratings/{uid} {
+        allow read: if signedIn();
+        allow write: if signedIn() && request.auth.uid == uid
+                     && request.resource.data.stars is int
+                     && request.resource.data.stars >= 1
+                     && request.resource.data.stars <= 5;
+      }
+    }
+
+    match /teams/{id}           { allow read: if isAgent(); allow write: if isAgent(); }
+    match /stats/{id}           { allow read: if signedIn(); allow write: if false; }
+    match /categories/{id}      { allow read: if signedIn(); allow write: if false; }
+    match /support_tickets/{id} { allow create: if signedIn(); }
+    match /abuse_reports/{id}   {
+      allow create: if signedIn() && request.resource.data.reporterUid == request.auth.uid;
+    }
+  }
+}

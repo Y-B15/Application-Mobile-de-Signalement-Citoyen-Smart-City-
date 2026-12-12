@@ -27,18 +27,16 @@ import 'features/onboarding/permissions_page.dart';
 import 'features/splash/splash_page.dart';
 import 'shared/widgets/offline_banner.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'firebase_options.dart';
 import 'core/data/firebase_auth_repository.dart';
 import 'core/services/services.dart';
 import 'core/data/firestore_reports_repository.dart';
 import 'core/data/firebase_profile_repository.dart';
 import 'core/data/firestore_insights_repository.dart';
-import 'core/data/firestore_admin_repository.dart';
-import 'features/admin/admin_gate.dart';
-import 'features/admin/admin_home_page.dart';
 import 'core/state/notifications_watcher.dart';
 import 'core/state/reports_watcher.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 
 Future<void> main() async {
@@ -46,6 +44,9 @@ Future<void> main() async {
 
   // 1. Initialize Firebase FIRST
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode ? const AndroidDebugProvider() : const AndroidPlayIntegrityProvider(),
+  );
   Services.auth = FirebaseAuthRepository();
   Services.reports = FirestoreReportsRepository();
   Services.profile = FirebaseProfileRepository();
@@ -53,8 +54,6 @@ Future<void> main() async {
   NotificationsWatcher.start();
   ReportsWatcher.start();
   Services.insights = FirestoreInsightsRepository();
-  // Services.admin = FirestoreAdminRepository();
-  // ──────────────────────────────────────────────────────────────────────────
 
 
   runApp(const CityAlertApp());
