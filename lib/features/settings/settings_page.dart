@@ -25,7 +25,7 @@ import '../help/help_page.dart';
 import '../../core/services/services.dart';
 import '../../core/state/locale_store.dart';
 import '../admin/admin_gate.dart';
-import '../admin/admin_home_page.dart';
+import '../admin/admin_shell.dart';
 import '../../shared/widgets/user_avatar.dart';
 
 /// Écran « Paramètres » (Figma : « Paramètres », clair et sombre).
@@ -198,7 +198,7 @@ class _SettingsPageState extends State<SettingsPage> {
                               showChevron: true,
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute<void>(
-                                  builder: (_) => const AdminGate(child: AdminHomePage()),
+                                  builder: (_) => const AdminGate(child: AdminShell()),
                                 ),
                               ),
                             ),
